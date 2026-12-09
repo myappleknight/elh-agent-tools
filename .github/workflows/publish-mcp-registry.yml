@@ -1,0 +1,22 @@
+# 官方 MCP Registry 一鍵發布（GitHub Actions 範本）
+# 用法：複製到新 repo 的 .github/workflows/publish-mcp-registry.yml，repo 根目錄要有 server.json。
+# 改 server.json 的 version 後，到 GitHub「Actions → Publish to MCP Registry → Run workflow」。
+# 用 GitHub OIDC 登入，不需要存任何密鑰。server.json 的 name 要是 io.github.<GitHub 帳號>/<名稱>。
+name: Publish to MCP Registry
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+      - name: Log in with GitHub OIDC
+        run: ./mcp-publisher login github-oidc
+      - name: Publish
+        run: ./mcp-publisher publish
